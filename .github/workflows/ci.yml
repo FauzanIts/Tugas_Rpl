@@ -15,17 +15,14 @@ jobs:
         python-version: ["3.10", "3.11"]
 
     steps:
-      # 1. Ambil kode dari repo
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2. Setup Python (multi versi)
       - name: Set up Python ${{ matrix.python-version }}
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
 
-      # 3. Cache dependency pip (biar build lebih cepat)
       - name: Cache pip
         uses: actions/cache@v4
         with:
@@ -34,23 +31,19 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pip-
 
-      # 4. Install dependency
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # 5. Jalankan linter
       - name: Run linter (flake8)
         run: |
           flake8 .
 
-      # 6. Jalankan unit test + coverage
       - name: Run tests with coverage (pytest)
         run: |
           pytest --cov=. --cov-report=term-missing
 
-      # 7. Upload file coverage sebagai artifact
       - name: Upload coverage data
         if: always()
         uses: actions/upload-artifact@v4
